@@ -2,6 +2,7 @@ package com.sadique.launcher
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.SharedPreferences
@@ -44,15 +45,12 @@ internal class HomeSearch(
         if (result == Activity.RESULT_OK && data != null) {
             val words = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             if (words != null && words.isNotEmpty()) {
-                val query = words[0]
-                // Google Home behavior: if an installed app matches, show it;
-                // otherwise fall back to YouTube search.
-                if (appMatches(query)) {
-                    if (searchDialog == null) show()
-                    val input = searchInput
-                    if (input != null) { input.setText(query); input.setSelection(input.length()) }
-                } else {
-                    youtubeSearch(query)
+                val query = words[0].trim()
+                if (query.isEmpty()) return
+                // Let Android TV's global search provider show app and media cards. Do not
+                // open YouTube directly: the selected result card should launch its source app.
+                if (!showSystemSearchResults(query)) {
+                    Toast.makeText(host, R.string.voice_search_unavailable, Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -142,37 +140,11 @@ internal class HomeSearch(
         }
     }
 
-    /** YouTube search: tries the YouTube TV app first, falls back to browser. */
-    private fun youtubeSearch(query: String) {
-        val encoded = Uri.encode(query)
-        // Try YouTube TV app.
-        val appSearch = Intent(Intent.ACTION_SEARCH)
-                .setPackage("com.google.android.youtube.tv")
-                .putExtra("query", query)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (tryLaunch(appSearch)) return
-        // Try regular YouTube app.
-        val mobileSearch = Intent(Intent.ACTION_SEARCH)
-                .setPackage("com.google.android.youtube")
-                .putExtra("query", query)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        if (tryLaunch(mobileSearch)) return
-        // Fall back to browser.
-        launch(Intent(Intent.ACTION_VIEW,
-                Uri.parse("https://www.youtube.com/results?search_query=" + encoded))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
-
-    /** Returns true if any installed (non-hidden) app matches the query. */
-    private fun appMatches(query: String): Boolean {
-        val apps = apps() ?: return true // Apps not loaded yet; show search.
-        val q = query.trim().lowercase(Locale.ROOT)
-        val hidden = prefs.getStringSet("hidden_apps", emptySet())
-        for (app in apps) {
-            if (hidden?.contains(app.info.activityInfo.packageName) == true) continue
-            if ((app.name + " " + app.info.activityInfo.packageName).lowercase(Locale.ROOT).contains(q)) return true
-        }
-        return false
+    /** Opens the TV's system-owned search results UI with the recognized query. */
+    private fun showSystemSearchResults(query: String): Boolean {
+        val intent = Intent(SearchManager.INTENT_ACTION_GLOBAL_SEARCH)
+            .putExtra(SearchManager.QUERY, query)
+        return tryLaunch(intent)
     }
 
     fun openStore(query: String) {
