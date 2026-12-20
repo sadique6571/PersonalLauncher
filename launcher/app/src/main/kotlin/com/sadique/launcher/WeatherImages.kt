@@ -24,7 +24,7 @@ object WeatherImages {
     @Synchronized
     fun prepare(context: Context) {
         if (ready) return
-        sun = decode(context, R.drawable.weather_sun_sdo, 128)?.let { disc(it, 59.5f) }
+        sun = decode(context, R.drawable.nasa_sun, 128)?.let { disc(it, 52f) }
         val sky = decode(context, R.drawable.weather_clouds_noaa, 512)
         clouds = sky
         overcast = decode(context, R.drawable.weather_overcast_noaa, 512)

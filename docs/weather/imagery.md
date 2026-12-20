@@ -1,9 +1,10 @@
 # Weather imagery
 
-These are bundled illustrations of conditions, not live camera or satellite feeds of the configured location. Forecast values and day/night state come from Open-Meteo. The fixed lunar image is not a calculation of today's lunar phase.
+These are bundled illustrations of conditions, not live camera or satellite feeds of the configured location. Forecast values and day/night state come from Open-Meteo. The widget selects the nearest of eight NASA SVS phases using the mean lunar month. This is approximate.
 
 - `weather_moon_nasa.jpg`: NASA Scientific Visualization Studio, LRO/LOLA/LROC visualization, https://svs.gsfc.nasa.gov/5048/
-- `weather_sun_sdo.jpg`: NASA/SDO HMI color-intensity solar disc, captured 2026-11-10 from https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_HMIIC.jpg . This is colorized scientific imagery. The disc mask excludes the source image's footer.
+- nasa_sun.jpg uses NASA/SDO AIA 171 angstrom false-colour data (20 December 2026) from https://sdo.gsfc.nasa.gov/assets/img/latest/latest_512_0171.jpg.
+- nasa_moon0 through nasa_moon7 use NASA SVS 2026 frames 0060, 0149, 0237, 0326, 0415, 0503, 0592 and 0680 by Ernie Wright, https://svs.gsfc.nasa.gov/5587/.
 - `weather_clouds_noaa.jpg`: NOAA/NWS JetStream, https://www.noaa.gov/sites/default/files/2022-05/Cumulus.jpg
 - `weather_overcast_noaa.jpg`: NOAA/NWS JetStream, https://www.noaa.gov/sites/default/files/2022-05/Nimbostratus.jpg
 - `weather_storm_noaa.jpg`: NOAA/NWS JetStream, https://www.noaa.gov/sites/default/files/2022-05/Cumulonimbus.jpg
