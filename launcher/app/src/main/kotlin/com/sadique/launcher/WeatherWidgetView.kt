@@ -115,6 +115,8 @@ class WeatherWidgetView(private val host: Activity, open: Runnable) : FrameLayou
 
     fun active(value: Boolean) {
         active = value
-        scene.active(value && last != null, prefs.getBoolean("weather_widget_animation", true))
+        val motion = prefs.getBoolean("weather_widget_animation", true)
+        scene.active(value && last != null, motion)
+        orb.active(value && last != null && motion)
     }
 }
